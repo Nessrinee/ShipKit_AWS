@@ -3,9 +3,9 @@
 # ============================================
 FROM node:22-alpine AS builder
 
-WORKDIR /app
+RUN apk upgrade --no-cache
 
-RUN apk update && apk upgrade --no-cache
+WORKDIR /app
 
 COPY package.json package-lock.json ./
 
@@ -20,6 +20,7 @@ RUN npm run build
 # ============================================
 FROM nginx:1.30-alpine3.24 AS runtime
 
+ARG CACHE_DATE=unset
 # Upgrade all Alpine system packages to patch vulnerabilities (including curl, libexpat, and tiff)
 RUN apk update && apk upgrade --no-cache && \
     apk add --no-cache --upgrade tiff curl libexpat
