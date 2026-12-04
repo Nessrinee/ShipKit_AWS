@@ -5,6 +5,8 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
+RUN apk update && apk upgrade --no-cache
+
 COPY package.json package-lock.json ./
 
 RUN npm ci
