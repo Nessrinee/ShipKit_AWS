@@ -8,7 +8,7 @@ WORKDIR /app
 RUN apk add --no-cache python3 make g++
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=test
+RUN npm ci --omit=dev
 
 # ===========================================
 # STAGE 2 : Runtime - Lean production image
