@@ -15,6 +15,8 @@ RUN npm ci --omit=dev
 # ===========================================
 FROM node:20-alpine AS runtime
 
+ARG CACHE_DATE=unset
+
 RUN apk add --no-cache dumb-init && \
     apk upgrade --no-cache
 

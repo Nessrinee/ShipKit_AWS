@@ -61,11 +61,17 @@ jobs:
           echo "Building: ${SHORT_SHA}-${RUN_NUMBER}"
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+      - name: Cache-busting date
+        id: date
+        run: echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Build and push backend
         uses: docker/build-push-action@v5
         with:
           context: ./backend
           push: true
+          pull: true
+          build-args: |
+            CACHE_DATE=${{ steps.date.outputs.today }}
           tags: |
             ${{ env.ECR_REGISTRY }}/shipkit-backend:${{ steps.meta.outputs.version }}
           cache-from: type=gha
@@ -75,10 +81,14 @@ jobs:
         with:
           context: ./frontend
           push: true
+          pull: true
+          build-args: |
+            CACHE_DATE=${{ steps.date.outputs.today }}
           tags: |
             ${{ env.ECR_REGISTRY }}/shipkit-frontend:${{ steps.meta.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          
   # ── Job 2: Deploy to EKS via Helm ─────────────────────────
   deploy:
     name: Deploy to EKS
