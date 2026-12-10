@@ -8,12 +8,14 @@ WORKDIR /app
 RUN apk add --no-cache python3 make g++
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+RUN npm ci --omit=test
 
 # ===========================================
 # STAGE 2 : Runtime - Lean production image
 # ===========================================
 FROM node:20-alpine AS runtime
+
+ARG CACHE_DATE=unset
 
 RUN apk add --no-cache dumb-init && \
     apk upgrade --no-cache
